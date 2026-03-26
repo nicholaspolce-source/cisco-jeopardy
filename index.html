@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cisco Networking Jeopardy</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Bebas+Neue&family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --board-blue: #060CE9;
+    --board-blue-dark: #0004a8;
+    --board-blue-deeper: #000380;
+    --gold: #D7A932;
+    --gold-bright: #FFD700;
+    --white: #FFFFFF;
+    --bg-dark: #0a0a2e;
+    --cisco-blue: #049fd9;
+    --cisco-green: #6cc04a;
+    --correct-green: #27ae60;
+    --wrong-red: #e74c3c;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Oswald', sans-serif;
+    background: var(--bg-dark);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* ── HEADER ── */
+  .game-header {
+    background: linear-gradient(135deg, #000428 0%, #004e92 100%);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--gold);
+    position: relative;
+    overflow: hidden;
+  }
+  .game-header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(255,255,255,0.02) 60px, rgba(255,255,255,0.02) 61px);
+  }
+  .header-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    letter-spacing: 4px;
+    color: var(--gold-bright);
+    text-shadow: 0 0 20px rgba(215,169,50,0.5);
+    z-index: 1;
+  }
+  .header-logo span { color: var(--cisco-blue); }
+  .header-controls { display: flex; gap: 12px; z-index: 1; }
+  .header-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: var(--white);
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .header-btn:hover { background: rgba(255,255,255,0.2); }
+
+  /* ── SCOREBOARD ── */
+  .scoreboard {
+    display: flex;
+    gap: 20px;
+    padding: 10px 24px;
+    background: linear-gradient(180deg, #0d0d3a 0%, #0a0a2e 100%);
+    justify-content: center;
+  }
+  .team-card {
+    background: linear-gradient(145deg, #1a1a4e, #12123a);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 8px 30px;
+    min-width: 200px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .team-card:hover { border-color: rgba(255,255,255,0.3); }
+  .team-name {
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: rgba(255,255,255,0.7);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .team-score {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: var(--gold-bright);
+    line-height: 1;
+    margin-top: 2px;
+  }
+  .team-score.negative { color: var(--wrong-red); }
+
+  /* ── BOARD ── */
+  .board-container {
+    padding: 12px;
+    display: flex;
+    justify-content: center;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    width: 100%;
+    max-width: 1400px;
+  }
+  .category-cell {
+    background: linear-gradient(180deg, var(--board-blue) 0%, var(--board-blue-dark) 100%);
+    border: 3px solid var(--board-blue-deeper);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 6px;
+    text-align: center;
+    box-shadow: inset 0 2px 4px rgba(255,255,255,0.1), 0 4px 8px rgba(0,0,0,0.5);
+    min-height: 60px;
+  }
+  .category-text {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: clamp(0.65rem, 1.4vw, 1rem);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--white);
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+    line-height: 1.2;
+  }
+  .value-cell {
+    background: linear-gradient(180deg, var(--board-blue) 0%, var(--board-blue-dark) 100%);
+    border: 3px solid var(--board-blue-deeper);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: inset 0 2px 4px rgba(255,255,255,0.1), 0 4px 8px rgba(0,0,0,0.5);
+    -webkit-tap-highlight-color: transparent;
+    min-height: 55px;
+  }
+  .value-cell:hover:not(.used) {
+    background: linear-gradient(180deg, #0b15ff 0%, #0008cc 100%);
+    transform: scale(1.03);
+    z-index: 2;
+  }
+  .value-cell:active:not(.used) { transform: scale(0.97); }
+  .value-cell.used {
+    background: rgba(6,12,233,0.15);
+    border-color: rgba(0,3,128,0.3);
+    cursor: default;
+    box-shadow: none;
+  }
+  .value-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(1.3rem, 2.5vw, 2.4rem);
+    color: var(--gold-bright);
+    text-shadow: 2px 3px 6px rgba(0,0,0,0.8);
+  }
+  .value-cell.used .value-text { opacity: 0.15; }
+
+  /* ── OVERLAYS ── */
+  .overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s;
+  }
+  .overlay.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* Daily Double */
+  .dd-overlay {
+    background: radial-gradient(ellipse at center, #1a0a00 0%, #000 70%);
+    flex-direction: column;
+    gap: 40px;
+  }
+  .dd-star {
+    width: 300px; height: 300px;
+    animation: ddSpin 2s ease-out, ddPulse 1.5s ease-in-out infinite 2s;
+  }
+  @keyframes ddSpin { from { transform: rotate(-180deg) scale(0); } to { transform: rotate(0) scale(1); } }
+  @keyframes ddPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  .dd-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem;
+    color: var(--gold-bright);
+    text-shadow: 0 0 40px rgba(215,169,50,0.8);
+    letter-spacing: 8px;
+    animation: ddTextIn 0.5s ease-out 0.8s both;
+  }
+  @keyframes ddTextIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  .dd-continue {
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 1.2rem;
+    color: rgba(255,255,255,0.5);
+    animation: ddTextIn 0.5s ease-out 1.5s both;
+  }
+
+  /* Question Overlay */
+  .question-overlay {
+    background: linear-gradient(135deg, var(--board-blue) 0%, var(--board-blue-deeper) 100%);
+    flex-direction: column;
+    padding: 30px 40px;
+  }
+  .question-overlay::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.05) 3px, rgba(0,0,0,0.05) 4px);
+    pointer-events: none;
+  }
+  .question-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    max-width: 1000px;
+    margin-bottom: 10px;
+    z-index: 1;
+  }
+  .question-category {
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.5);
+  }
+  .question-value-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    color: var(--gold-bright);
+  }
+  .question-clue {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 400;
+    font-size: clamp(1.6rem, 3.5vw, 2.8rem);
+    text-align: center;
+    max-width: 900px;
+    line-height: 1.4;
+    text-shadow: 2px 3px 8px rgba(0,0,0,0.6);
+    color: var(--white);
+    text-transform: uppercase;
+    margin: 20px 0;
+    z-index: 1;
+  }
+  .question-answer {
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: clamp(1rem, 2vw, 1.4rem);
+    color: var(--cisco-green);
+    margin-top: 20px;
+    opacity: 0;
+    transition: opacity 0.4s;
+    text-align: center;
+    max-width: 800px;
+    font-weight: 600;
+    z-index: 1;
+  }
+  .question-answer.revealed { opacity: 1; }
+
+  /* Team selection on question screen */
+  .q-team-select {
+    display: flex;
+    gap: 16px;
+    margin-top: 24px;
+    z-index: 1;
+  }
+  .q-team-btn {
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    padding: 12px 28px;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    background: rgba(255,255,255,0.08);
+    color: var(--white);
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .q-team-btn:hover { border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.12); }
+  .q-team-btn.selected-team {
+    border-color: var(--gold-bright);
+    background: rgba(215,169,50,0.15);
+    box-shadow: 0 0 20px rgba(215,169,50,0.2);
+  }
+
+  /* Answering team display */
+  .answering-label {
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.4);
+    margin-top: 20px;
+    z-index: 1;
+    display: none;
+  }
+  .answering-label.visible { display: block; }
+  .answering-team-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    color: var(--gold-bright);
+    z-index: 1;
+    display: none;
+  }
+  .answering-team-name.visible { display: block; }
+
+  /* Scoring buttons on question screen */
+  .q-scoring {
+    display: none;
+    gap: 16px;
+    margin-top: 16px;
+    z-index: 1;
+  }
+  .q-scoring.visible { display: flex; }
+  .q-score-btn {
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    padding: 14px 36px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .q-score-btn.correct {
+    background: var(--correct-green);
+    color: white;
+  }
+  .q-score-btn.correct:hover { background: #2ecc71; }
+  .q-score-btn.wrong {
+    background: var(--wrong-red);
+    color: white;
+  }
+  .q-score-btn.wrong:hover { background: #e95c4f; }
+  .q-score-btn .icon { font-size: 1.3rem; }
+
+  /* Action buttons */
+  .question-actions {
+    display: flex;
+    gap: 16px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+    z-index: 1;
+  }
+  .q-btn {
+    font-family: 'Oswald', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 12px 28px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .q-btn.reveal { background: var(--gold); color: #000; }
+  .q-btn.reveal:hover { background: var(--gold-bright); }
+  .q-btn.back { background: rgba(255,255,255,0.15); color: white; }
+  .q-btn.back:hover { background: rgba(255,255,255,0.25); }
+  .q-btn.no-answer { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5); font-size: 0.85rem; }
+
+  /* Score flash animation */
+  .score-flash {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 5rem;
+    z-index: 300;
+    pointer-events: none;
+    animation: scoreFlash 1.2s ease-out forwards;
+  }
+  .score-flash.positive { color: var(--correct-green); }
+  .score-flash.negative { color: var(--wrong-red); }
+  @keyframes scoreFlash {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
+    30% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+    100% { opacity: 0; transform: translate(-50%, -80%) scale(1); }
+  }
+
+  /* ── TEAM SETUP MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: linear-gradient(145deg, #1a1a4e, #0d0d3a);
+    border: 2px solid var(--gold);
+    border-radius: 16px;
+    padding: 36px;
+    max-width: 500px;
+    width: 90%;
+  }
+  .modal h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: var(--gold-bright);
+    margin-bottom: 20px;
+    letter-spacing: 3px;
+  }
+  .modal label {
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.7);
+    display: block;
+    margin-bottom: 6px;
+    margin-top: 16px;
+  }
+  .modal input {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08);
+    color: white;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 1rem;
+  }
+  .modal input:focus { outline: none; border-color: var(--cisco-blue); }
+  .modal-actions {
+    display: flex; gap: 12px; margin-top: 24px; justify-content: flex-end;
+  }
+  .modal-btn {
+    font-family: 'Oswald', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 10px 24px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .modal-btn.primary { background: var(--cisco-blue); color: white; }
+  .modal-btn.secondary { background: rgba(255,255,255,0.1); color: white; }
+
+  /* ── WINNER OVERLAY ── */
+  .winner-overlay {
+    background: rgba(0,0,0,0.9);
+    flex-direction: column;
+    gap: 20px;
+  }
+  .winner-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 5rem;
+    color: var(--gold-bright);
+    text-shadow: 0 0 60px rgba(215,169,50,0.8);
+    letter-spacing: 6px;
+    text-align: center;
+  }
+  .winner-score {
+    font-family: 'Oswald', sans-serif;
+    font-size: 2rem;
+    color: var(--cisco-green);
+  }
+  .winner-close {
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 1.2rem;
+    color: rgba(255,255,255,0.5);
+    margin-top: 20px;
+  }
+
+  @media (max-width: 800px) {
+    .board { gap: 3px; }
+    .game-header { padding: 8px 12px; }
+    .scoreboard { padding: 8px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="game-header">
+  <div class="header-logo"><span>CISCO</span> JEOPARDY!</div>
+  <div class="header-controls">
+    <button class="header-btn" onclick="openTeamSetup()">Teams</button>
+    <button class="header-btn" onclick="resetGame()">New Game</button>
+    <button class="header-btn" onclick="showWinner()">End Game</button>
+  </div>
+</div>
+
+<!-- SCOREBOARD -->
+<div class="scoreboard" id="scoreboard"></div>
+
+<!-- BOARD -->
+<div class="board-container">
+  <div class="board" id="board"></div>
+</div>
+
+<!-- DAILY DOUBLE OVERLAY -->
+<div class="overlay dd-overlay" id="ddOverlay" onclick="closeDailyDouble()">
+  <svg class="dd-star" viewBox="0 0 300 300">
+    <polygon points="150,10 185,110 290,110 205,175 235,280 150,215 65,280 95,175 10,110 115,110"
+      fill="var(--gold-bright)" stroke="#b8860b" stroke-width="3"/>
+    <polygon points="150,40 175,115 265,115 195,165 218,255 150,205 82,255 105,165 35,115 125,115"
+      fill="#FFE066"/>
+  </svg>
+  <div class="dd-text">DAILY DOUBLE!</div>
+  <div class="dd-continue">Tap anywhere to continue</div>
+</div>
+
+<!-- QUESTION OVERLAY -->
+<div class="overlay question-overlay" id="questionOverlay">
+  <div class="question-top-bar">
+    <div class="question-category" id="qCategory"></div>
+    <div class="question-value-label" id="qValue"></div>
+  </div>
+  <div class="question-clue" id="qClue"></div>
+
+  <!-- Team selection -->
+  <div class="answering-label" id="answeringLabel">Answering:</div>
+  <div class="answering-team-name" id="answeringTeamName"></div>
+  <div class="q-team-select" id="qTeamSelect"></div>
+
+  <!-- Scoring buttons (shown after team selected & answer revealed) -->
+  <div class="q-scoring" id="qScoring">
+    <button class="q-score-btn correct" onclick="scoreAnswer(true)"><span class="icon">✓</span> Correct</button>
+    <button class="q-score-btn wrong" onclick="scoreAnswer(false)"><span class="icon">✗</span> Incorrect</button>
+  </div>
+
+  <div class="question-answer" id="qAnswer"></div>
+
+  <div class="question-actions">
+    <button class="q-btn reveal" id="revealBtn" onclick="revealAnswer()">Reveal Answer</button>
+    <button class="q-btn no-answer" id="noAnswerBtn" onclick="noAnswer()">No One Answered</button>
+    <button class="q-btn back" id="backBtn" onclick="closeQuestion()" style="display:none;">Back to Board</button>
+  </div>
+</div>
+
+<!-- TEAM SETUP MODAL -->
+<div class="modal-overlay" id="teamModal">
+  <div class="modal">
+    <h2>Team Setup</h2>
+    <div id="teamInputs"></div>
+    <div class="modal-actions">
+      <button class="modal-btn secondary" onclick="closeTeamSetup()">Cancel</button>
+      <button class="modal-btn primary" onclick="saveTeams()">Save Teams</button>
+    </div>
+  </div>
+</div>
+
+<!-- WINNER OVERLAY -->
+<div class="overlay winner-overlay" id="winnerOverlay" onclick="closeWinner()">
+  <div class="winner-text" id="winnerText"></div>
+  <div class="winner-score" id="winnerScore"></div>
+  <div class="winner-close">Tap anywhere to close</div>
+</div>
+
+<script>
+// ── GAME DATA ──
+const categories = [
+  {
+    name: "Enterprise Networking",
+    clues: [
+      { q: "This network device connects end-user devices like computers and phones to the local area network using Ethernet ports.", a: "What is a switch?" },
+      { q: "This wireless device is typically mounted on ceilings or walls and provides Wi-Fi connectivity to users in a building.", a: "What is an access point?" },
+      { q: "This is the newest Wi-Fi standard that supports speeds up to 46 Gbps, and is now supported on Cisco's new CW917X series of access points.", a: "What is Wi-Fi 7?" },
+      { q: "This Cisco cloud-based interface gives administrators a single pane of glass to manage wireless, switching, and security, to name a few, across all their sites.", a: "What is the Meraki Dashboard?" },
+      { q: "This Cisco platform provides AI-driven network assurance and automation for enterprise campus environments, formerly known as DNA Center.", a: "What is Catalyst Center?" },
+      { q: "This Cisco platform provides end-to-end network visibility and observability across the internet, cloud, and enterprise environments, helping IT teams pinpoint where performance issues are occurring even when it's outside their network.", a: "What is ThousandEyes?" }
+    ]
+  },
+  {
+    name: "Cybersecurity",
+    clues: [
+      { q: "This type of cyberattack tricks users into clicking fraudulent emails or links to steal their credentials or personal information.", a: "What is phishing?" },
+      { q: "This Cisco solution verifies your identity using methods like push notifications, biometrics, and security keys before granting access to applications and systems.", a: "What is Cisco Duo?" },
+      { q: "This Cisco cloud-based platform provides DNS-layer security and content filtering to block threats before they ever reach your network.", a: "What is Cisco Umbrella?" },
+      { q: "This security framework assumes no user or device should be trusted by default, whether they're inside or outside the network.", a: "What is Zero Trust?" },
+      { q: "This Cisco platform is the policy engine behind network access control, profiling endpoints, and enforcing segmentation across wired and wireless networks.", a: "What is Cisco Identity Services Engine (ISE)?" },
+      { q: "This platform, acquired by Cisco in 2024, is widely used for security information and event management, turning massive volumes of machine data into actionable insights for threat detection and incident response.", a: "What is Splunk?" }
+    ]
+  },
+  {
+    name: "The Data Center",
+    clues: [
+      { q: "This is the standard unit of measurement for the height of equipment mounted in a server rack.", a: "What is a rack unit (RU)?" },
+      { q: "This practice ensures a data center stays online by having duplicate power supplies, network paths, and hardware in case of failure.", a: "What is redundancy?" },
+      { q: "This Cisco cloud-based platform provides unified management, monitoring, and automation for Cisco UCS servers and HyperFlex infrastructure wherever they're deployed.", a: "What is Cisco Intersight?" },
+      { q: "This Cisco switch series is purpose-built for data center environments, supporting high-speed spine-leaf architectures and fabric automation.", a: "What is the Nexus series?" },
+      { q: "This Cisco platform provides centralized management, monitoring, and automation for data center network infrastructure including ACI and VXLAN fabrics.", a: "What is Nexus Dashboard?" },
+      { q: "This Cisco cloud-managed, fabric-as-a-service solution allows organizations to design, deploy, and manage data center network fabrics anywhere — without requiring deep networking expertise.", a: "What is Nexus Hyperfabric?" }
+    ]
+  },
+  {
+    name: "Collaboration",
+    clues: [
+      { q: "This Cisco platform is used for video meetings, messaging, and calling, and has become a staple for remote and hybrid work.", a: "What is Cisco WebEx?" },
+      { q: "This Cisco on-premise platform has been the backbone of enterprise voice deployments for over two decades, managing call routing, voicemail, and phone registration.", a: "What is Cisco Unified Communications Manager (CUCM)?" },
+      { q: "This Cisco feature keeps phones operational and able to make local calls when the connection to the central call processing server goes down.", a: "What is SRST (Survivable Remote Site Telephony)?" },
+      { q: "This Cisco platform allows administrators to manage all collaboration devices, users, and services from a single cloud-based portal.", a: "What is Control Hub?" },
+      { q: "This E911 platform is natively integrated into Cisco WebEx Calling, helping organizations comply with Kari's Law and RAY BAUM's Act as well as state-level mandates like Alyssa's Law.", a: "What is RedSky?" },
+      { q: "This mass notification platform integrates with Cisco Unified Communications and WebEx Calling to deliver emergency alerts, paging, and notifications across IP phones, overhead speakers, desktop clients, and mobile devices from a single interface.", a: "What is InformaCast Fusion?" }
+    ]
+  },
+  {
+    name: "Cisco History",
+    clues: [
+      { q: "Cisco's bridge logo and company name were both inspired by this famous California city.", a: "What is San Francisco?" },
+      { q: "Cisco's first product was designed to solve this fundamental problem — allowing different computer networks to talk to each other.", a: "What is a router (or multi-protocol routing)?" },
+      { q: "This Cisco CEO led the company for 20 years, growing it from $1.2 billion to over $47 billion in revenue before stepping down in 2015.", a: "Who is John Chambers?" },
+      { q: "Leonard Bosack and Sandy Lerner founded Cisco after devising a way to connect their departments' separate computer networks at Stanford University. In what year did they found the company?", a: "What is 1984?" },
+      { q: "This current Cisco CEO took the reins in 2015 after 17 years at the company, including leading worldwide sales and operations.", a: "Who is Chuck Robbins?" },
+      { q: "Completed in 2024 for $28 billion in cash, this was the largest acquisition in Cisco's history.", a: "What is the Splunk acquisition?" }
+    ]
+  },
+  {
+    name: "AI",
+    clues: [
+      { q: "This is the common abbreviation for the technology behind tools like ChatGPT, Copilot, and Cisco's own AI assistants.", a: "What is AI (Artificial Intelligence)?" },
+      { q: "This type of AI model is trained to generate new content like text, images, and code based on patterns learned from massive datasets.", a: "What is Generative AI?" },
+      { q: "This open protocol allows AI models to connect to external tools, data sources, and services using a standardized interface — think of it as a universal plug for AI.", a: "What is MCP (Model Context Protocol)?" },
+      { q: "This emerging type of AI goes beyond generating content — it can independently take actions, make decisions, and execute multi-step tasks on behalf of users.", a: "What is Agentic AI?" },
+      { q: "This Cisco validated infrastructure solution bundles compute, networking, and storage into a pre-configured package designed to help organizations deploy and run AI workloads on-premises.", a: "What is Cisco AI POD?" },
+      { q: "Announced at Cisco Live in 2024, this $1 billion initiative funds AI startups like Cohere, Mistral AI, and Scale AI to expand the development of secure and reliable AI solutions.", a: "What is the Cisco AI Investment Fund?" }
+    ]
+  }
+];
+
+const values = [200, 400, 600, 800, 1000, 1200];
+
+// Daily Double: randomly pick 2 cells
+const dailyDoubles = new Set();
+function pickDailyDoubles() {
+  dailyDoubles.clear();
+  while (dailyDoubles.size < 2) {
+    const cat = Math.floor(Math.random() * 6);
+    const row = Math.floor(Math.random() * 6);
+    dailyDoubles.add(`${cat}-${row}`);
+  }
+}
+pickDailyDoubles();
+
+let usedCells = new Set();
+let teams = [
+  { name: "Team 1", score: 0 },
+  { name: "Team 2", score: 0 }
+];
+let currentValue = 0;
+let selectedAnsweringTeam = null;
+let answerRevealed = false;
+
+// ── BUILD BOARD ──
+function buildBoard() {
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  categories.forEach(cat => {
+    const cell = document.createElement('div');
+    cell.className = 'category-cell';
+    cell.innerHTML = `<div class="category-text">${cat.name}</div>`;
+    board.appendChild(cell);
+  });
+  for (let row = 0; row < 6; row++) {
+    for (let col = 0; col < 6; col++) {
+      const cell = document.createElement('div');
+      const key = `${col}-${row}`;
+      cell.className = 'value-cell' + (usedCells.has(key) ? ' used' : '');
+      cell.innerHTML = `<div class="value-text">$${values[row]}</div>`;
+      cell.dataset.col = col;
+      cell.dataset.row = row;
+      if (!usedCells.has(key)) {
+        cell.addEventListener('click', () => openClue(col, row));
+      }
+      board.appendChild(cell);
+    }
+  }
+}
+
+// ── SCOREBOARD ──
+function renderScoreboard() {
+  const sb = document.getElementById('scoreboard');
+  sb.innerHTML = '';
+  teams.forEach((t, i) => {
+    const card = document.createElement('div');
+    card.className = 'team-card';
+    card.innerHTML = `
+      <div class="team-name">${t.name}</div>
+      <div class="team-score ${t.score < 0 ? 'negative' : ''}">$${t.score.toLocaleString()}</div>`;
+    card.addEventListener('click', () => manualScore(i));
+    sb.appendChild(card);
+  });
+}
+
+function manualScore(teamIdx) {
+  const val = prompt(`Enter score adjustment for ${teams[teamIdx].name} (use negative for subtraction):`);
+  if (val !== null && !isNaN(parseInt(val))) {
+    teams[teamIdx].score += parseInt(val);
+    renderScoreboard();
+  }
+}
+
+// ── CLUE HANDLING ──
+function openClue(col, row) {
+  const key = `${col}-${row}`;
+  if (usedCells.has(key)) return;
+
+  currentValue = values[row];
+  usedCells.add(key);
+
+  if (dailyDoubles.has(key)) {
+    document.getElementById('ddOverlay').classList.add('active');
+    window._pendingClue = { col, row };
+    buildBoard();
+    return;
+  }
+
+  showQuestion(col, row);
+  buildBoard();
+}
+
+function closeDailyDouble() {
+  document.getElementById('ddOverlay').classList.remove('active');
+  if (window._pendingClue) {
+    const { col, row } = window._pendingClue;
+    window._pendingClue = null;
+    showQuestion(col, row);
+  }
+}
+
+function showQuestion(col, row) {
+  const cat = categories[col];
+  const clue = cat.clues[row];
+
+  document.getElementById('qCategory').textContent = cat.name;
+  document.getElementById('qValue').textContent = `$${values[row]}`;
+  document.getElementById('qClue').textContent = clue.q;
+  document.getElementById('qAnswer').textContent = clue.a;
+  document.getElementById('qAnswer').classList.remove('revealed');
+
+  // Reset state
+  selectedAnsweringTeam = null;
+  answerRevealed = false;
+
+  // Show team selection buttons
+  const teamSelect = document.getElementById('qTeamSelect');
+  teamSelect.innerHTML = '';
+  teamSelect.style.display = 'flex';
+  teams.forEach((t, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'q-team-btn';
+    btn.textContent = t.name;
+    btn.addEventListener('click', () => selectAnsweringTeam(i));
+    teamSelect.appendChild(btn);
+  });
+
+  // Hide scoring and answering label
+  document.getElementById('qScoring').classList.remove('visible');
+  document.getElementById('answeringLabel').classList.remove('visible');
+  document.getElementById('answeringTeamName').classList.remove('visible');
+
+  // Show reveal, hide back
+  document.getElementById('revealBtn').style.display = '';
+  document.getElementById('noAnswerBtn').style.display = '';
+  document.getElementById('backBtn').style.display = 'none';
+
+  document.getElementById('questionOverlay').classList.add('active');
+}
+
+function selectAnsweringTeam(idx) {
+  selectedAnsweringTeam = idx;
+
+  // Highlight selected team button
+  const btns = document.querySelectorAll('.q-team-btn');
+  btns.forEach((b, i) => {
+    b.classList.toggle('selected-team', i === idx);
+  });
+
+  // Show answering label
+  document.getElementById('answeringLabel').classList.add('visible');
+  const nameEl = document.getElementById('answeringTeamName');
+  nameEl.textContent = teams[idx].name;
+  nameEl.classList.add('visible');
+
+  // If answer already revealed, show scoring buttons
+  if (answerRevealed) {
+    document.getElementById('qScoring').classList.add('visible');
+  }
+}
+
+function revealAnswer() {
+  answerRevealed = true;
+  document.getElementById('qAnswer').classList.add('revealed');
+  document.getElementById('revealBtn').style.display = 'none';
+  document.getElementById('noAnswerBtn').style.display = 'none';
+
+  // If a team is already selected, show scoring buttons
+  if (selectedAnsweringTeam !== null) {
+    document.getElementById('qScoring').classList.add('visible');
+  }
+
+  // Always show back button after reveal
+  document.getElementById('backBtn').style.display = '';
+}
+
+function scoreAnswer(correct) {
+  if (selectedAnsweringTeam === null) return;
+
+  const amount = correct ? currentValue : -currentValue;
+  teams[selectedAnsweringTeam].score += amount;
+  renderScoreboard();
+
+  // Flash score
+  showScoreFlash(amount);
+
+  // Hide scoring, show back
+  document.getElementById('qScoring').classList.remove('visible');
+  document.getElementById('qTeamSelect').style.display = 'none';
+  document.getElementById('backBtn').style.display = '';
+}
+
+function noAnswer() {
+  // Reveal the answer but don't score anyone
+  revealAnswer();
+  document.getElementById('qTeamSelect').style.display = 'none';
+  document.getElementById('qScoring').classList.remove('visible');
+  document.getElementById('answeringLabel').classList.remove('visible');
+  document.getElementById('answeringTeamName').classList.remove('visible');
+}
+
+function showScoreFlash(amount) {
+  const flash = document.createElement('div');
+  flash.className = 'score-flash ' + (amount >= 0 ? 'positive' : 'negative');
+  flash.textContent = (amount >= 0 ? '+' : '') + '$' + Math.abs(amount).toLocaleString();
+  document.body.appendChild(flash);
+  setTimeout(() => flash.remove(), 1300);
+}
+
+function closeQuestion() {
+  document.getElementById('questionOverlay').classList.remove('active');
+  currentValue = 0;
+  selectedAnsweringTeam = null;
+  answerRevealed = false;
+}
+
+// ── TEAM SETUP ──
+function openTeamSetup() {
+  const container = document.getElementById('teamInputs');
+  container.innerHTML = '';
+  teams.forEach((t, i) => {
+    const div = document.createElement('div');
+    div.innerHTML = `
+      <label>Team ${i + 1}</label>
+      <input type="text" value="${t.name}" placeholder="Enter team name" class="team-name-input"/>
+    `;
+    container.appendChild(div);
+  });
+  document.getElementById('teamModal').classList.add('active');
+}
+
+function saveTeams() {
+  const inputs = document.querySelectorAll('.team-name-input');
+  inputs.forEach((inp, i) => {
+    const name = inp.value.trim();
+    if (name && teams[i]) teams[i].name = name;
+  });
+  renderScoreboard();
+  closeTeamSetup();
+}
+
+function closeTeamSetup() {
+  document.getElementById('teamModal').classList.remove('active');
+}
+
+// ── GAME CONTROLS ──
+function resetGame() {
+  if (!confirm('Reset the board? All progress will be lost!')) return;
+  usedCells.clear();
+  teams.forEach(t => t.score = 0);
+  pickDailyDoubles();
+  currentValue = 0;
+  selectedAnsweringTeam = null;
+  answerRevealed = false;
+  buildBoard();
+  renderScoreboard();
+}
+
+function showWinner() {
+  if (teams.length === 0) return;
+  const winner = teams.reduce((a, b) => a.score >= b.score ? a : b);
+  const tied = teams.filter(t => t.score === winner.score);
+  if (tied.length > 1) {
+    document.getElementById('winnerText').textContent = "It's a Tie!";
+  } else {
+    document.getElementById('winnerText').textContent = `🏆 ${winner.name} Wins!`;
+  }
+  document.getElementById('winnerScore').textContent = `Final Score: $${winner.score.toLocaleString()}`;
+  document.getElementById('winnerOverlay').classList.add('active');
+}
+
+function closeWinner() {
+  document.getElementById('winnerOverlay').classList.remove('active');
+}
+
+// ── INIT ──
+buildBoard();
+renderScoreboard();
+</script>
+</body>
+</html>
